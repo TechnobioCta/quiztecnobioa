@@ -1,0 +1,561 @@
+<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>Quiz TecnoBio</title><link href='https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap' rel='stylesheet'><style>:root{--bg1:#07121a;--bg2:#0b2327;--card:#0e1b20;--accent:#39d2b4;--accent-2:#2aa6b8;--muted:#99a6ad;--glass: rgba(255,255,255,0.03);}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;color:#d7eef0;}header{text-align:center;padding:48px 20px 36px}.logo{display:inline-block;max-width:360px;width:40%;min-width:180px}.site-title{font-size:44px;margin:12px 0 0;color:transparent;background:linear-gradient(90deg,var(--accent-2),var(--accent));-webkit-background-clip:text;background-clip:text;font-weight:700}main{max-width:1100px;margin:24px auto;padding:40px 20px 80px}.quiz-wrap{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:28px;box-shadow:0 8px 30px rgba(2,8,10,0.6);} .question-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.progress{font-weight:600;color:var(--muted)}.counter{font-weight:700}.question-card{background:var(--card);padding:26px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);}.question-text{font-size:20px;margin:0 0 16px;color:#dff8f0}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice-btn{background:var(--glass);border:1px solid rgba(255,255,255,0.03);padding:14px;border-radius:10px;text-align:left;cursor:pointer;font-weight:600;color:#cfeee8}.choice-btn:hover{transform:translateY(-3px);transition:all .12s ease}.choice-btn.disabled{pointer-events:none;opacity:0.9}.choice-label{display:block;font-size:14px;color:var(--muted);font-weight:600}.choice-text{display:block;margin-top:6px;font-size:15px}.choice-btn.correct{border-color:rgba(23,201,100,0.18);box-shadow:0 6px 18px rgba(23,201,100,0.08);background:linear-gradient(180deg, rgba(23,201,100,0.04), rgba(23,201,100,0.01))}.choice-btn.wrong{border-color:rgba(255,92,119,0.18);box-shadow:0 6px 18px rgba(255,92,119,0.06);background:linear-gradient(180deg, rgba(255,92,119,0.03), rgba(255,92,119,0.01))}.controls{display:flex;gap:12px;justify-content:flex-end;margin-top:18px}.btn{padding:10px 16px;border-radius:10px;border:0;cursor:pointer;font-weight:700}.btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}.btn.primary{background:linear-gradient(90deg,var(--accent-2),var(--accent));color:#042825}.score{font-size:18px;font-weight:700;color:var(--accent);}.footer-note{margin-top:18px;color:var(--muted);font-size:13px}@media(max-width:720px){.choices{grid-template-columns:1fr}.logo{width:60%}.site-title{font-size:32px}}</style></head><body><header><img class='logo' src='logo.png' alt='TecnoBio logo'><div class='site-title'>Quiz TecnoBio</div></header><main><div class='quiz-wrap'><div class='question-header'><div><div class='progress'>Estação: <span id='set-name'>Geral</span></div><div class='counter'>Pergunta <span id='current'>1</span> de <span id='total'>10</span></div></div><div style='text-align:right'><div class='score'>Pontuação: <span id='score'>0</span></div><div class='footer-note'>Atualize a página para novas 10 perguntas</div></div></div><div class='question-card'><div id='questionText' class='question-text'>Carregando pergunta...</div><div id='choices' class='choices'></div><div class='controls'><button id='prevBtn' class='btn secondary'>Anterior</button><button id='nextBtn' class='btn primary'>Próxima</button></div></div><div style='margin-top:18px;color:var(--muted);font-size:13px'><span id='resultSummary'></span></div></div></main><script>
+const questions = [
+  {
+    question: "Qual é a unidade básica da vida?",
+    options: ["A) Molécula", "B) Célula", "C) Tecido", "D) Órgão"],
+    correct: "B"
+  },
+  {
+    question: "Em informática, o que significa a sigla 'CPU'?",
+    options: ["A) Central Processing Unit", "B) Control Power User", "C) Computer Program Unit", "D) Core Process Utility"],
+    correct: "A"
+  },
+  {
+    question: "Qual órgão é responsável por bombear sangue em todo o corpo humano?",
+    options: ["A) Pulmão", "B) Coração", "C) Fígado", "D) Rim"],
+    correct: "B"
+  },
+  {
+    question: "Na enfermagem, o que é um curativo oclusivo?",
+    options: ["A) Curativo que permite a passagem de ar", "B) Curativo que bloqueia totalmente a entrada de ar e água", "C) Curativo com uso apenas hospitalar", "D) Curativo usado para feridas abertas"],
+    correct: "B"
+  },
+  {
+    question: "Qual é a principal função dos glóbulos vermelhos?",
+    options: ["A) Defender o corpo contra vírus", "B) Transportar oxigênio", "C) Produzir energia", "D) Coagular o sangue"],
+    correct: "B"
+  },
+  {
+    question: "O que é um software?",
+    options: ["A) Parte física do computador", "B) Parte lógica do computador", "C) Dispositivo de entrada", "D) Componente eletrônico"],
+    correct: "B"
+  },
+  {
+    question: "Qual o nome do processo de divisão celular responsável pela reprodução de células somáticas?",
+    options: ["A) Meiose", "B) Mitose", "C) Fagocitose", "D) Osmose"],
+    correct: "B"
+  },
+  {
+    question: "Na biotecnologia, o que é DNA recombinante?",
+    options: ["A) DNA formado apenas por genes humanos", "B) DNA modificado com genes de diferentes organismos", "C) DNA encontrado em vírus", "D) DNA duplicado por mutação natural"],
+    correct: "B"
+  },
+  {
+    question: "Qual o principal órgão de filtração do sangue?",
+    options: ["A) Fígado", "B) Rim", "C) Baço", "D) Pâncreas"],
+    correct: "B"
+  },
+  {
+    question: "Qual destes dispositivos é considerado de armazenamento?",
+    options: ["A) Teclado", "B) Monitor", "C) Pen drive", "D) Impressora"],
+    correct: "C"
+  },
+  {
+    question: "Qual vitamina é essencial para a coagulação sanguínea?",
+    options: ["A) Vitamina A", "B) Vitamina D", "C) Vitamina K", "D) Vitamina C"],
+    correct: "C"
+  },
+  {
+    question: "O que é o sistema operacional?",
+    options: ["A) Programa que executa apenas jogos", "B) Conjunto de instruções de hardware", "C) Software que gerencia o hardware e os programas do computador", "D) Um tipo de antivírus"],
+    correct: "C"
+  },
+  {
+    question: "Na biotecnologia, o que é uma célula-tronco?",
+    options: ["A) Célula que já possui função específica", "B) Célula que pode se diferenciar em vários tipos celulares", "C) Célula morta", "D) Célula apenas encontrada no sangue"],
+    correct: "B"
+  },
+  {
+    question: "Qual sistema é responsável pela circulação do sangue?",
+    options: ["A) Digestivo", "B) Circulatório", "C) Respiratório", "D) Endócrino"],
+    correct: "B"
+  },
+  {
+    question: "Em informática, qual destes é um sistema operacional?",
+    options: ["A) Chrome", "B) Windows", "C) Google", "D) Internet"],
+    correct: "B"
+  },
+  {
+    question: "O que é assepsia?",
+    options: ["A) Contaminação de feridas", "B) Eliminação de microrganismos patogênicos", "C) Técnica para coletar sangue", "D) Uso de antibióticos"],
+    correct: "B"
+  },
+  {
+    question: "Na biotecnologia, o que é clonagem?",
+    options: ["A) Reprodução genética idêntica", "B) Mutação espontânea", "C) Reprodução cruzada", "D) Mistura de DNA"],
+    correct: "A"
+  },
+  {
+    question: "Qual desses é um periférico de saída?",
+    options: ["A) Mouse", "B) Teclado", "C) Monitor", "D) Scanner"],
+    correct: "C"
+  },
+  {
+    question: "O que o fígado produz para ajudar na digestão das gorduras?",
+    options: ["A) Insulina", "B) Bile", "C) Suco gástrico", "D) Enzima amilase"],
+    correct: "B"
+  },
+  {
+    question: "Qual desses não é um sistema do corpo humano?",
+    options: ["A) Nervoso", "B) Endócrino", "C) Digestivo", "D) Circulatório Elétrico"],
+    correct: "D"
+  },
+  {
+    question: "Em informática, o que é um firewall?",
+    options: ["A) Antivírus físico", "B) Barreira de segurança que controla o tráfego de rede", "C) Programa para editar imagens", "D) Ferramenta de backup"],
+    correct: "B"
+  },
+  {
+    question: "Qual é a função principal dos leucócitos?",
+    options: ["A) Transportar oxigênio", "B) Defender o corpo contra infecções", "C) Produzir energia", "D) Auxiliar na digestão"],
+    correct: "B"
+  },
+  {
+    question: "O que é BIOS em um computador?",
+    options: ["A) Programa que inicializa o hardware do computador", "B) Memória volátil de armazenamento", "C) Dispositivo de vídeo", "D) Processador gráfico"],
+    correct: "A"
+  },
+  {
+    question: "O que é antibiótico?",
+    options: ["A) Substância que combate vírus", "B) Substância que combate bactérias", "C) Vitamina sintética", "D) Hormônio natural"],
+    correct: "B"
+  },
+  {
+    question: "O que é uma vacina?",
+    options: ["A) Medicamento para curar doenças", "B) Substância que estimula o sistema imunológico a criar defesa", "C) Antibiótico natural", "D) Proteína alimentar"],
+    correct: "B"
+  },
+  {
+    question: "Em informática, qual destes é um navegador de internet?",
+    options: ["A) Word", "B) Excel", "C) Chrome", "D) Paint"],
+    correct: "C"
+  },
+  {
+    question: "Qual órgão do corpo humano é responsável por filtrar impurezas do sangue?",
+    options: ["A) Coração", "B) Rim", "C) Pulmão", "D) Fígado"],
+    correct: "B"
+  },
+  {
+    question: "O que é um vírus de computador?",
+    options: ["A) Programa que melhora o desempenho", "B) Programa malicioso que pode danificar arquivos", "C) Ferramenta de segurança", "D) Aplicativo de edição"],
+    correct: "B"
+  },
+  {
+    question: "Na enfermagem, o que significa o termo 'asepsia'?",
+    options: ["A) Contaminação cruzada", "B) Ausência de microrganismos patogênicos", "C) Infecção hospitalar", "D) Falta de higiene pessoal"],
+    correct: "B"
+  },
+  {
+    question: "O que é hardware?",
+    options: ["A) Parte lógica do computador", "B) Parte física do computador", "C) Software antivírus", "D) Sistema de rede"],
+    correct: "B"
+  },
+  {
+    question: "Qual é o principal gás inalado durante a respiração?",
+    options: ["A) Dióxido de carbono", "B) Oxigênio", "C) Hidrogênio", "D) Nitrogênio"],
+    correct: "B"
+  },
+  {
+    question: "O que é um algoritmo?",
+    options: ["A) Sequência de instruções para resolver um problema", "B) Parte física de um computador", "C) Componente elétrico", "D) Tipo de antivírus"],
+    correct: "A"
+  },
+  {
+    question: "O que é um gene?",
+    options: ["A) Unidade de hereditariedade do DNA", "B) Molécula de proteína", "C) Tipo de célula", "D) Estrutura do citoplasma"],
+    correct: "A"
+  },
+  {
+    question: "Na informática, o que é um banco de dados?",
+    options: ["A) Programa de antivírus", "B) Conjunto organizado de informações armazenadas eletronicamente", "C) Hardware de rede", "D) Editor de imagem"],
+    correct: "B"
+  },
+  {
+    question: "Qual tecido do corpo humano é responsável pela contração muscular?",
+    options: ["A) Tecido epitelial", "B) Tecido conjuntivo", "C) Tecido muscular", "D) Tecido nervoso"],
+    correct: "C"
+  },
+  {
+    question: "Qual parte do computador executa os cálculos e processa as informações?",
+    options: ["A) Monitor", "B) CPU", "C) Placa-mãe", "D) Fonte de energia"],
+    correct: "B"
+  },
+  {
+    question: "O que é glicose?",
+    options: ["A) Proteína do sangue", "B) Açúcar utilizado como fonte de energia", "C) Gordura corporal", "D) Vitamina solúvel"],
+    correct: "B"
+  },
+  {
+    question: "Na enfermagem, o que é um cateter?",
+    options: ["A) Equipamento para respiração", "B) Tubo usado para introduzir ou retirar líquidos do corpo", "C) Curativo cirúrgico", "D) Tipo de seringa"],
+    correct: "B"
+  },
+  {
+    question: "O que significa HTML?",
+    options: ["A) HyperText Markup Language", "B) HyperTool Machine Language", "C) HighText Management Link", "D) HyperTransfer Mail Language"],
+    correct: "A"
+  },
+  {
+    question: "Qual é a principal função dos rins?",
+    options: ["A) Produzir insulina", "B) Regular a temperatura corporal", "C) Filtrar o sangue e eliminar resíduos", "D) Produzir bile"],
+    correct: "C"
+  },
+  {
+    question: "O que é biotecnologia?",
+    options: ["A) Uso de organismos vivos em processos tecnológicos", "B) Estudo de minerais", "C) Desenvolvimento de máquinas", "D) Engenharia de dados"],
+    correct: "A"
+  },
+  {
+    question: "Qual parte do corpo é responsável pela produção de insulina?",
+    options: ["A) Fígado", "B) Pâncreas", "C) Rim", "D) Coração"],
+    correct: "B"
+  },
+  {
+    question: "O que é um protocolo de rede?",
+    options: ["A) Conjunto de regras que define a comunicação entre dispositivos", "B) Dispositivo de saída", "C) Linguagem de programação", "D) Tipo de software antivírus"],
+    correct: "A"
+  },
+  {
+    question: "Qual o nome do pigmento responsável pela cor da pele?",
+    options: ["A) Hemoglobina", "B) Melanina", "C) Queratina", "D) Elastina"],
+    correct: "B"
+  },
+  {
+    question: "O que é RAM?",
+    options: ["A) Memória de armazenamento permanente", "B) Memória temporária de acesso rápido", "C) Unidade de disco óptico", "D) Programa de inicialização"],
+    correct: "B"
+  },
+  {
+    question: "Qual a função principal dos pulmões?",
+    options: ["A) Produzir energia", "B) Trocar oxigênio e dióxido de carbono", "C) Filtrar o sangue", "D) Regular hormônios"],
+    correct: "B"
+  },
+  {
+    question: "Na biotecnologia, o que é fermentação?",
+    options: ["A) Processo de decomposição química de alimentos", "B) Produção de energia por microrganismos na ausência de oxigênio", "C) Oxidação de proteínas", "D) Formação de DNA"],
+    correct: "B"
+  },
+  {
+    question: "O que é formato PDF?",
+    options: ["A) Portable Document Format", "B) Program Design Form", "C) Process Document File", "D) Print Data Form"],
+    correct: "A"
+  },
+  {
+    question: "Qual vitamina é obtida pela exposição ao sol?",
+    options: ["A) Vitamina A", "B) Vitamina D", "C) Vitamina C", "D) Vitamina B12"],
+    correct: "B"
+  },
+  {
+    question: "O que é um antibiótico de amplo espectro?",
+    options: ["A) Medicamento que combate apenas um tipo de bactéria", "B) Medicamento que combate vários tipos de bactérias", "C) Vacina antiviral", "D) Suplemento vitamínico"],
+    correct: "B"
+  }
+];
+// Continuação das perguntas
+questions.push(
+  {
+    question: "Qual é a principal função dos glóbulos brancos no sangue?",
+    options: ["A) Coagulação", "B) Defesa do organismo", "C) Transporte de oxigênio", "D) Digestão de proteínas"],
+    correct: "B"
+  },
+  {
+    question: "O que é um sistema embarcado na informática?",
+    options: ["A) Sistema com hardware fixo e software dedicado", "B) Computador de mesa tradicional", "C) Servidor de internet", "D) Banco de dados"],
+    correct: "A"
+  },
+  {
+    question: "O que significa a sigla 'HTTP'?",
+    options: ["A) Hyper Transfer Text Protocol", "B) HyperText Transfer Protocol", "C) High Transmission Type Protocol", "D) Home Tool Text Program"],
+    correct: "B"
+  },
+  {
+    question: "Na enfermagem, o que significa a sigla 'SUS'?",
+    options: ["A) Sistema Unificado de Saúde", "B) Sistema Único de Saúde", "C) Serviço Universal de Saúde", "D) Suporte Unificado Sanitário"],
+    correct: "B"
+  },
+  {
+    question: "O que é o plasma sanguíneo?",
+    options: ["A) Parte sólida do sangue", "B) Parte líquida que transporta células e nutrientes", "C) Proteína de defesa", "D) Célula de coagulação"],
+    correct: "B"
+  },
+  {
+    question: "O que é um arquivo executável?",
+    options: ["A) Arquivo de texto", "B) Arquivo que contém instruções para o computador rodar um programa", "C) Arquivo de imagem", "D) Arquivo comprimido"],
+    correct: "B"
+  },
+  {
+    question: "Qual órgão é responsável pela produção da bile?",
+    options: ["A) Estômago", "B) Pâncreas", "C) Fígado", "D) Intestino"],
+    correct: "C"
+  },
+  {
+    question: "Na biotecnologia, o que é uma enzima?",
+    options: ["A) Célula de defesa", "B) Proteína que acelera reações químicas", "C) Hormônio vegetal", "D) Lipídio de reserva"],
+    correct: "B"
+  },
+  {
+    question: "O que é cache em informática?",
+    options: ["A) Memória de longo prazo", "B) Memória temporária para acesso rápido a dados usados com frequência", "C) Armazenamento externo", "D) Disco rígido"],
+    correct: "B"
+  },
+  {
+    question: "Qual é o maior órgão do corpo humano?",
+    options: ["A) Fígado", "B) Pele", "C) Coração", "D) Pulmão"],
+    correct: "B"
+  },
+  {
+    question: "O que é formato JPEG?",
+    options: ["A) Tipo de texto", "B) Formato de imagem comprimida", "C) Formato de vídeo", "D) Tipo de documento"],
+    correct: "B"
+  },
+  {
+    question: "Na enfermagem, o que é um estetoscópio?",
+    options: ["A) Equipamento de pressão arterial", "B) Instrumento para auscultar sons corporais", "C) Dispositivo de oxigênio", "D) Termômetro clínico"],
+    correct: "B"
+  },
+  {
+    question: "O que é um driver em informática?",
+    options: ["A) Aplicativo de escritório", "B) Programa que permite o funcionamento de um hardware", "C) Antivírus", "D) Ferramenta de rede"],
+    correct: "B"
+  },
+  {
+    question: "Qual a função do pâncreas?",
+    options: ["A) Produzir bile", "B) Produzir insulina e enzimas digestivas", "C) Produzir adrenalina", "D) Regular o batimento cardíaco"],
+    correct: "B"
+  },
+  {
+    question: "O que é uma infecção hospitalar?",
+    options: ["A) Infecção adquirida fora do hospital", "B) Infecção adquirida durante a internação", "C) Infecção causada por vírus alimentares", "D) Infecção congênita"],
+    correct: "B"
+  },
+  {
+    question: "O que é backup?",
+    options: ["A) Cópia de segurança de dados", "B) Vírus de computador", "C) Atualização de software", "D) Programa de edição"],
+    correct: "A"
+  },
+  {
+    question: "O que é RNA?",
+    options: ["A) Molécula que armazena energia", "B) Ácido ribonucleico envolvido na síntese de proteínas", "C) Tipo de enzima", "D) Lipídio estrutural"],
+    correct: "B"
+  },
+  {
+    question: "Na enfermagem, o que é um prontuário?",
+    options: ["A) Documento administrativo", "B) Registro completo de informações sobre o paciente", "C) Receita médica", "D) Diagnóstico provisório"],
+    correct: "B"
+  },
+  {
+    question: "O que significa IP em informática?",
+    options: ["A) Internet Program", "B) Internal Protocol", "C) Internet Protocol", "D) Interface Program"],
+    correct: "C"
+  },
+  {
+    question: "Qual a principal função do sistema digestório?",
+    options: ["A) Produzir energia", "B) Realizar trocas gasosas", "C) Quebrar e absorver nutrientes dos alimentos", "D) Controlar a temperatura corporal"],
+    correct: "C"
+  },
+  {
+    question: "O que é hardware de entrada?",
+    options: ["A) Equipamento que envia informações ao computador", "B) Dispositivo que armazena dados", "C) Parte física da memória", "D) Monitor de vídeo"],
+    correct: "A"
+  },
+  {
+    question: "Qual a função principal do sistema nervoso?",
+    options: ["A) Controlar funções corporais e respostas a estímulos", "B) Transportar nutrientes", "C) Produzir hormônios", "D) Realizar trocas gasosas"],
+    correct: "A"
+  },
+  {
+    question: "O que é inteligência artificial?",
+    options: ["A) Robô físico", "B) Capacidade de máquinas realizarem tarefas humanas", "C) Computador de alta velocidade", "D) Programa antivírus"],
+    correct: "B"
+  },
+  {
+    question: "O que é imunização?",
+    options: ["A) Aumento da pressão arterial", "B) Processo de tornar o corpo resistente a doenças", "C) Perda de imunidade", "D) Produção de glóbulos brancos"],
+    correct: "B"
+  },
+  {
+    question: "O que é um pixel?",
+    options: ["A) Unidade básica de imagem digital", "B) Tipo de processador", "C) Componente elétrico", "D) Programa de design"],
+    correct: "A"
+  },
+  {
+    question: "Qual destes não pertence ao sistema respiratório?",
+    options: ["A) Pulmão", "B) Faringe", "C) Esôfago", "D) Laringe"],
+    correct: "C"
+  },
+  {
+    question: "O que é uma rede local (LAN)?",
+    options: ["A) Rede global de computadores", "B) Rede limitada a uma pequena área", "C) Rede de satélite", "D) Rede de servidores remotos"],
+    correct: "B"
+  },
+  {
+    question: "Qual a função dos anticorpos?",
+    options: ["A) Regular hormônios", "B) Defender o corpo contra agentes infecciosos", "C) Transportar oxigênio", "D) Produzir energia"],
+    correct: "B"
+  },
+  {
+    question: "O que significa 'upload'?",
+    options: ["A) Baixar arquivos", "B) Enviar arquivos para a internet", "C) Deletar arquivos", "D) Compactar dados"],
+    correct: "B"
+  },
+  {
+    question: "Qual o órgão responsável pela coordenação dos movimentos?",
+    options: ["A) Cérebro", "B) Medula espinhal", "C) Coração", "D) Fígado"],
+    correct: "A"
+  },
+  {
+    question: "O que é um script em programação?",
+    options: ["A) Arquivo de texto simples", "B) Sequência de comandos executáveis", "C) Hardware de controle", "D) Dispositivo de entrada"],
+    correct: "B"
+  },
+  {
+    question: "O que é um hemograma?",
+    options: ["A) Exame de urina", "B) Exame que avalia componentes do sangue", "C) Radiografia do tórax", "D) Eletrocardiograma"],
+    correct: "B"
+  },
+  {
+    question: "Qual é o principal gás eliminado na respiração?",
+    options: ["A) Oxigênio", "B) Dióxido de carbono", "C) Nitrogênio", "D) Metano"],
+    correct: "B"
+  },
+  {
+    question: "O que é um malware?",
+    options: ["A) Software malicioso", "B) Antivírus", "C) Navegador", "D) Aplicativo de design"],
+    correct: "A"
+  },
+  {
+    question: "Qual hormônio regula o açúcar no sangue?",
+    options: ["A) Adrenalina", "B) Insulina", "C) Testosterona", "D) Cortisol"],
+    correct: "B"
+  },
+  {
+    question: "O que é uma planilha eletrônica?",
+    options: ["A) Programa para editar texto", "B) Programa para organizar e calcular dados", "C) Navegador de internet", "D) Antivírus"],
+    correct: "B"
+  },
+  {
+    question: "Na biotecnologia, o que é uma cultura de tecidos?",
+    options: ["A) Técnica de clonagem animal", "B) Crescimento de células em ambiente controlado", "C) Reprodução bacteriana natural", "D) Mistura de DNA sintético"],
+    correct: "B"
+  },
+  {
+    question: "O que significa DNS?",
+    options: ["A) Domain Name System", "B) Data Network Server", "C) Digital Node Service", "D) Domain Number Source"],
+    correct: "A"
+  },
+  {
+    question: "Qual o principal componente do sangue responsável pela coagulação?",
+    options: ["A) Hemoglobina", "B) Plaquetas", "C) Linfócitos", "D) Plasma"],
+    correct: "B"
+  },
+  {
+    question: "O que é antivírus?",
+    options: ["A) Hardware de segurança", "B) Software que detecta e remove programas maliciosos", "C) Aplicativo de edição", "D) Ferramenta de rede"],
+    correct: "B"
+  },
+  {
+    question: "Qual a função do sistema endócrino?",
+    options: ["A) Produzir hormônios", "B) Regular a respiração", "C) Produzir glóbulos brancos", "D) Controlar os músculos"],
+    correct: "A"
+  },
+  {
+    question: "O que significa 'bit' na informática?",
+    options: ["A) Unidade mínima de informação digital", "B) Tipo de programa", "C) Linguagem de código", "D) Sistema operacional"],
+    correct: "A"
+  },
+  {
+    question: "O que é um ECG?",
+    options: ["A) Exame de sangue", "B) Exame que registra a atividade elétrica do coração", "C) Exame de urina", "D) Tomografia cerebral"],
+    correct: "B"
+  },
+  {
+    question: "Na informática, o que é cloud computing?",
+    options: ["A) Armazenamento de dados na internet", "B) Software local", "C) Rede física de cabos", "D) Backup em pendrive"],
+    correct: "A"
+  },
+  {
+    question: "Qual a função dos hormônios?",
+    options: ["A) Regular funções corporais", "B) Transportar oxigênio", "C) Combater infecções", "D) Produzir energia"],
+    correct: "A"
+  },
+  {
+    question: "O que é um sistema operacional móvel?",
+    options: ["A) Programa que roda apenas em desktops", "B) Software usado em celulares e tablets", "C) Aplicativo de segurança", "D) Editor de texto"],
+    correct: "B"
+  },
+  {
+    question: "O que é um microrganismo patogênico?",
+    options: ["A) Microrganismo benéfico", "B) Microrganismo causador de doenças", "C) Bactéria inofensiva", "D) Vírus genético"],
+    correct: "B"
+  },
+  {
+    question: "O que é formatação de disco?",
+    options: ["A) Compressão de arquivos", "B) Processo de apagar e preparar o disco para uso", "C) Criação de atalhos", "D) Instalação de antivírus"],
+    correct: "B"
+  },
+  {
+    question: "Qual é a principal função do sangue?",
+    options: ["A) Regular temperatura", "B) Transportar nutrientes e gases", "C) Produzir hormônios", "D) Lubrificar órgãos"],
+    correct: "B"
+  }
+);
+
+
+let roundQuestions = [];
+function pickRound() {
+  const idxs = Array.from({length: QUESTIONS.length}, (_,i)=>i);
+  for (let i = idxs.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [idxs[i],idxs[j]]=[idxs[j],idxs[i]]; }
+  const pick = idxs.slice(0,TOTAL_PER_ROUND).map(i=>QUESTIONS[i]);
+  return pick;
+}
+
+let currentIndex = 0;
+let score = 0;
+let answered = Array(TOTAL_PER_ROUND).fill(false);
+
+function renderQuestion() {
+  const q = roundQuestions[currentIndex];
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('current').textContent = currentIndex+1;
+  document.getElementById('total').textContent = TOTAL_PER_ROUND;
+  const choicesDiv = document.getElementById('choices');
+  choicesDiv.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.choices.forEach((c,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn' + (answered[currentIndex] ? ' disabled' : '');
+    btn.dataset.index = i;
+    btn.innerHTML = `<span class="choice-label">${letters[i]}</span><span class="choice-text">${c}</span>`;
+    btn.addEventListener('click', ()=> selectChoice(i, btn));
+    choicesDiv.appendChild(btn);
+  });
+  updateScore();
+}
+
+function selectChoice(choiceIndex, btnEl) {
+  if (answered[currentIndex]) return;
+  const q = roundQuestions[currentIndex];
+  const buttons = document.querySelectorAll('.choice-btn');
+  buttons.forEach(b=>b.classList.add('disabled'));
+  if (choiceIndex === q.a) { btnEl.classList.add('correct'); score++; } else { btnEl.classList.add('wrong'); 
+    // highlight correct
+    buttons.forEach(b=>{ if (parseInt(b.dataset.index) === q.a) b.classList.add('correct'); });
+  }
+  answered[currentIndex] = true;
+  updateScore();
+}
+
+function updateScore() { document.getElementById('score').textContent = score; }
+
+document.getElementById('prevBtn').addEventListener('click', ()=>{ if (currentIndex>0) { currentIndex--; renderQuestion(); } });
+document.getElementById('nextBtn').addEventListener('click', ()=>{ if (currentIndex<TOTAL_PER_ROUND-1) { currentIndex++; renderQuestion(); } else { // show summary
+  showSummary(); } });
+
+function showSummary() {
+  const correct = score;
+  const summary = `Você acertou ${correct} de ${TOTAL_PER_ROUND} perguntas. Atualize a página para novas perguntas.`;
+  document.getElementById('resultSummary').textContent = summary;
+}
+
+window.addEventListener('load', ()=>{ roundQuestions = pickRound(); renderQuestion(); });
+</script></body></html>
